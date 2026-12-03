@@ -1,0 +1,859 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Учёба с нуля — Учебники и Аттестация</title>
+  <style>
+    /* Светлая тема: полностью белая, чистая */
+    :root {
+      --bg: #ffffff;
+      --surface: #ffffff;
+      --soft: #f5f6f8;
+      --active-item: #ebebee;
+      --border: #e2e5ea;
+      --text: #111111;
+      --muted: #666e7a;
+      --link: #2563eb;
+      --ok-bg: #e9f7ee;
+      --ok-color: #1f8a3c;
+      --err-bg: #f8ded9;
+      --err-color: #d64545;
+      --shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
+    }
+
+    /* Тёмная тема */
+    body.dark {
+      --bg: #121418;
+      --surface: #181b21;
+      --soft: #22262f;
+      --active-item: #2a303c;
+      --border: #2e3440;
+      --text: #f1f3f5;
+      --muted: #9aa3b2;
+      --link: #6ea8fe;
+      --ok-bg: #173322;
+      --ok-color: #4ade80;
+      --err-bg: #3c2020;
+      --err-color: #f87171;
+      --shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    /* Верхняя шапка */
+    .header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    /* Кнопка "три полоски" */
+    .burger-btn {
+      width: 40px;
+      height: 40px;
+      display: inline-flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      gap: 5px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      cursor: pointer;
+      padding: 0;
+    }
+    .burger-btn span {
+      display: block;
+      width: 18px;
+      height: 2px;
+      background: var(--text);
+      border-radius: 2px;
+    }
+    .burger-btn:hover { background: var(--soft); }
+
+    .brand {
+      font-weight: 700;
+      font-size: 1.05rem;
+      margin-right: 8px;
+    }
+
+    /* Вкладки рядом в шапке */
+    .top-tabs {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .tab-btn {
+      background: transparent;
+      color: var(--text);
+      border: 1px solid transparent;
+      border-radius: 8px;
+      padding: 7px 13px;
+      font-size: 0.95rem;
+      cursor: pointer;
+    }
+    .tab-btn:hover { background: var(--soft); }
+    .tab-btn.active {
+      background: var(--soft);
+      border-color: var(--border);
+      font-weight: 600;
+    }
+
+    .badge-beta {
+      font-size: 0.72rem;
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: var(--soft);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      margin-left: 5px;
+      vertical-align: middle;
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 12px;
+      font-size: 0.9rem;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn:hover { background: var(--soft); }
+    .btn-primary {
+      background: var(--link);
+      color: #ffffff;
+      border-color: var(--link);
+    }
+    .btn-primary:hover { opacity: 0.92; background: var(--link); }
+
+    /* Выезжающее меню (3 полоски) */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.35);
+      z-index: 40;
+      display: none;
+    }
+    .drawer-backdrop.open { display: block; }
+
+    .drawer {
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      width: 280px;
+      max-width: 85vw;
+      background: var(--bg);
+      border-right: 1px solid var(--border);
+      z-index: 50;
+      padding: 18px;
+      transform: translateX(-100%);
+      transition: transform 0.2s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .drawer.open { transform: translateX(0); }
+
+    .drawer-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 6px;
+    }
+    .drawer-label {
+      font-size: 0.8rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin: 10px 0 4px;
+    }
+    .drawer-item {
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      color: var(--text);
+      border: 1px solid transparent;
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 0.95rem;
+      cursor: pointer;
+      text-decoration: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .drawer-item:hover { background: var(--soft); }
+    .drawer-item.active {
+      background: var(--soft);
+      border-color: var(--border);
+      font-weight: 600;
+    }
+    .drawer-item.disabled {
+      opacity: 0.55;
+      cursor: default;
+    }
+
+    /* Основной контейнер */
+    .main {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 20px 20px 50px;
+    }
+
+    .view { display: none; }
+    .view.active { display: block; }
+
+    /* Хлебные крошки как на скрине */
+    .breadcrumbs {
+      font-size: 0.92rem;
+      color: var(--muted);
+      margin-bottom: 18px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .breadcrumbs a {
+      color: var(--link);
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .breadcrumbs a:hover { text-decoration: underline; }
+
+    .cabinet-title {
+      font-weight: 700;
+      font-size: 0.95rem;
+      margin-bottom: 14px;
+    }
+
+    .cozy-note {
+      background: var(--soft);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 0.92rem;
+      color: var(--text);
+      margin-bottom: 18px;
+    }
+
+    /* Верхняя строка блока задания */
+    .task-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 8px;
+    }
+    .task-header-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .task-header h1 {
+      margin: 0;
+      font-size: 1.45rem;
+      font-weight: 500;
+    }
+    .change-subject-btn {
+      background: none;
+      border: none;
+      color: var(--link);
+      font-size: 0.95rem;
+      cursor: pointer;
+      padding: 4px 6px;
+    }
+    .change-subject-btn:hover { text-decoration: underline; }
+
+    .subject-picker {
+      display: none;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin: 10px 0 16px;
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--soft);
+    }
+    .subject-picker.open { display: flex; }
+
+    .topic-count {
+      font-size: 0.9rem;
+      color: var(--muted);
+      margin-bottom: 18px;
+    }
+
+    /* Сетка аттестации: слева список вопросов, справа карточка */
+    .attest-grid {
+      display: grid;
+      grid-template-columns: 310px 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .question-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .q-nav-item {
+      text-align: left;
+      background: transparent;
+      border: none;
+      padding: 10px 12px;
+      border-radius: 6px;
+      font-size: 0.9rem;
+      color: var(--link);
+      cursor: pointer;
+      line-height: 1.35;
+    }
+    .q-nav-item:hover { background: var(--soft); }
+    .q-nav-item.active {
+      background: var(--active-item);
+      color: var(--text);
+      font-weight: 500;
+    }
+
+    /* Карточка вопроса справа */
+    .question-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      box-shadow: var(--shadow);
+      padding: 24px;
+    }
+    .question-title {
+      margin: 0 0 22px;
+      font-size: 1.55rem;
+      font-weight: 700;
+      line-height: 1.3;
+    }
+
+    .options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .option-row {
+      width: 100%;
+      text-align: left;
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid transparent;
+      border-radius: 4px;
+      padding: 11px 14px;
+      font-size: 1.05rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .option-row:hover:not(:disabled) {
+      background: var(--soft);
+      border-color: var(--border);
+    }
+    .option-row:disabled { cursor: default; }
+
+    .option-row.is-correct {
+      background: var(--ok-bg);
+    }
+    .option-row.is-wrong-picked {
+      background: var(--err-bg);
+    }
+    .opt-icon {
+      width: 20px;
+      font-weight: 700;
+      flex-shrink: 0;
+      text-align: center;
+    }
+    .opt-icon.ok { color: var(--ok-color); }
+    .opt-icon.err { color: var(--err-color); }
+
+    .explain-box {
+      margin-top: 16px;
+      padding: 12px 14px;
+      border-radius: 8px;
+      background: var(--soft);
+      border: 1px solid var(--border);
+      font-size: 0.95rem;
+      display: none;
+    }
+    .card-actions {
+      margin-top: 18px;
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    /* Вкладка Учебники */
+    .books-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 16px;
+      margin-top: 16px;
+    }
+    .book-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+    }
+    .book-card h2 {
+      margin: 0 0 6px;
+      font-size: 1.25rem;
+    }
+    .book-card p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    /* Адаптив под телефоны */
+    @media (max-width: 780px) {
+      .attest-grid {
+        grid-template-columns: 1fr;
+      }
+      .question-title {
+        font-size: 1.25rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Верхняя панель -->
+  <header class="header">
+    <div class="header-left">
+      <button class="burger-btn" onclick="openDrawer()" aria-label="Открыть меню" title="Меню">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+      <span class="brand">Учёба с нуля</span>
+
+      <nav class="top-tabs">
+        <button class="tab-btn active" id="tab-attestation" onclick="switchView('attestation')">
+          Аттестация <span class="badge-beta">тест-версия</span>
+        </button>
+        <button class="tab-btn" id="tab-books" onclick="switchView('books')">
+          Учебники
+        </button>
+      </nav>
+    </div>
+
+    <div class="header-right">
+      <button class="btn" onclick="changeFont(-2)" title="Уменьшить шрифт">А-</button>
+      <button class="btn" onclick="changeFont(2)" title="Увеличить шрифт">А+</button>
+      <button class="btn" onclick="speakCurrent()" title="Озвучить текст">Озвучить</button>
+      <button class="btn" id="theme-btn" onclick="toggleTheme()">Тёмная тема</button>
+    </div>
+  </header>
+
+  <!-- Выезжающее меню по нажатию на 3 полоски -->
+  <div class="drawer-backdrop" id="drawer-backdrop" onclick="closeDrawer()"></div>
+  <aside class="drawer" id="drawer">
+    <div class="drawer-head">
+      <strong>Меню</strong>
+      <button class="btn" onclick="closeDrawer()">✕</button>
+    </div>
+
+    <div class="drawer-label">Разделы</div>
+    <button class="drawer-item active" id="nav-attestation" onclick="switchView('attestation'); closeDrawer();">
+      <span>Аттестация</span>
+      <span class="badge-beta">тест</span>
+    </button>
+    <button class="drawer-item" id="nav-books" onclick="switchView('books'); closeDrawer();">
+      <span>Учебники</span>
+    </button>
+
+    <div class="drawer-label">Быстрый доступ к учебникам</div>
+    <a class="drawer-item" href="https://disk.yandex.ru/d/1Zc6SoXJoQdetA" target="_blank" rel="noopener noreferrer">
+      <span>9 класс (Яндекс Диск)</span>
+      <span>↗</span>
+    </a>
+    <a class="drawer-item" href="https://disk.yandex.ru/d/5w2k3cS-CPx5mQ?pane=file-info" target="_blank" rel="noopener noreferrer">
+      <span>8 класс (Яндекс Диск)</span>
+      <span>↗</span>
+    </a>
+
+    <div class="drawer-label">Скоро появится</div>
+    <div class="drawer-item disabled"><span>Обучение с нуля</span><span class="badge-beta">скоро</span></div>
+    <div class="drawer-item disabled"><span>Проверяшка ДЗ</span><span class="badge-beta">скоро</span></div>
+    <div class="drawer-item disabled"><span>ГДЗшка</span><span class="badge-beta">скоро</span></div>
+  </aside>
+
+  <!-- Контент страниц -->
+  <main class="main">
+
+    <!-- ВКЛАДКА 1: АТТЕСТАЦИЯ (ТЕСТ-ВЕРСИЯ) -->
+    <section class="view active" id="view-attestation">
+      <div class="breadcrumbs" id="breadcrumbs"></div>
+
+      <div class="cabinet-title">Кабинет ученика</div>
+
+      <div class="cozy-note">
+        Привет :3 Это тест-версия аттестации. Оценка в журнал не идёт, никто не наругает — просто спокойно проверь свои знания, пожалуйста, без ИИ и списывания.
+      </div>
+
+      <div class="task-header">
+        <div class="task-header-left">
+          <h1 id="task-title">Задание 1</h1>
+          <button class="btn" onclick="resetCurrentSubject()">✎ Пройти тест по главе</button>
+        </div>
+        <button class="change-subject-btn" onclick="toggleSubjectPicker()">↻ сменить предмет</button>
+      </div>
+
+      <!-- Выбор предмета -->
+      <div class="subject-picker" id="subject-picker"></div>
+
+      <div class="topic-count" id="topic-count"></div>
+
+      <div class="attest-grid">
+        <!-- Список вопросов слева -->
+        <div class="question-list" id="question-list"></div>
+
+        <!-- Карточка вопроса справа -->
+        <div class="question-card" id="question-card">
+          <h2 class="question-title" id="question-title"></h2>
+          <div class="options-list" id="options-list"></div>
+          <div class="explain-box" id="explain-box"></div>
+          <div class="card-actions">
+            <button class="btn" id="skip-btn" onclick="skipQuestion()">Не знаю, пропустить</button>
+            <button class="btn btn-primary" id="next-btn" style="display:none;" onclick="nextQuestion()">Следующий вопрос →</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ВКЛАДКА 2: УЧЕБНИКИ -->
+    <section class="view" id="view-books">
+      <div class="breadcrumbs">Главная &raquo; Учебники</div>
+      <h1 style="margin-top: 0; font-weight: 600;">Учебники</h1>
+      <p style="color: var(--muted); margin-top: 4px;">
+        Выбирай нужный класс — откроется папка с учебниками на Яндекс Диске.
+      </p>
+
+      <div class="books-grid">
+        <div class="book-card">
+          <div>
+            <h2>9 класс</h2>
+            <p>Подборка учебников за 9 класс для учёбы и подготовки к ОГЭ и аттестации.</p>
+          </div>
+          <a class="btn btn-primary" href="https://disk.yandex.ru/d/1Zc6SoXJoQdetA" target="_blank" rel="noopener noreferrer">
+            Открыть учебники (9 класс) ↗
+          </a>
+        </div>
+
+        <div class="book-card">
+          <div>
+            <h2>8 класс</h2>
+            <p>Учебники за 8 класс — удобно повторять базу, если что-то подзабыл.</p>
+          </div>
+          <a class="btn btn-primary" href="https://disk.yandex.ru/d/5w2k3cS-CPx5mQ?pane=file-info" target="_blank" rel="noopener noreferrer">
+            Открыть учебники (8 класс) ↗
+          </a>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    // База предметов и вопросов для аттестации (легко дополнять)
+    const subjects = {
+      history9: {
+        grade: "9 класс",
+        name: "Всеобщая история",
+        task: "Задание 1",
+        questions: [
+          {
+            q: "Какой новый слой общества появляется в индустриальную эпоху?",
+            options: ["Пролетариат", "Средний класс", "Дворянство", "Крестьянство"],
+            correct: 0,
+            explain: "В индустриальную эпоху с ростом заводов и фабрик сформировался новый класс наёмных рабочих — пролетариат."
+          },
+          {
+            q: "Переход от традиционного общества к индустриальному:",
+            options: [
+              "Называется модернизацией (промышленным переворотом)",
+              "Привёл к исчезновению городов",
+              "Заменил машины ручным трудом",
+              "Укрепил феодальную раздробленность"
+            ],
+            correct: 0,
+            explain: "Индустриальная модернизация — это переход от аграрного общества и ручного труда к фабрикам, машинам и росту городов."
+          },
+          {
+            q: "Что стало главным двигателем фабрик в начале индустриальной эпохи?",
+            options: ["Паровая машина", "Атомный реактор", "Солнечные батареи", "Ветряная мельница"],
+            correct: 0,
+            explain: "Паровая машина позволила строить крупные фабрики в любом удобном месте, а не только у рек."
+          }
+        ]
+      },
+      math9: {
+        grade: "9 класс",
+        name: "Математика (база)",
+        task: "Задание 1",
+        questions: [
+          {
+            q: "Чему равно значение выражения: 2 + 2 × 2?",
+            options: ["6", "8", "4", "2"],
+            correct: 0,
+            explain: "Сначала выполняется умножение (2 × 2 = 4), и только потом сложение (2 + 4 = 6)."
+          },
+          {
+            q: "Чему равен корень из 81?",
+            options: ["9", "8", "7", "81"],
+            correct: 0,
+            explain: "9 × 9 = 81, значит √81 = 9."
+          },
+          {
+            q: "Реши уравнение: 3x = 15",
+            options: ["x = 5", "x = 12", "x = 45", "x = 3"],
+            correct: 0,
+            explain: "Чтобы найти x, делим 15 на 3 и получаем 5."
+          }
+        ]
+      }
+    };
+
+    let currentSubjectKey = "history9";
+    let currentQIndex = 0;
+    let userAnswers = {}; // ключ: "history9-0" -> индекс выбранного ответа или -1 (пропуск)
+    let fontSize = 16;
+
+    // --- Меню (3 полоски) ---
+    function openDrawer() {
+      document.getElementById("drawer").classList.add("open");
+      document.getElementById("drawer-backdrop").classList.add("open");
+    }
+    function closeDrawer() {
+      document.getElementById("drawer").classList.remove("open");
+      document.getElementById("drawer-backdrop").classList.remove("open");
+    }
+
+    // --- Переключение вкладок ---
+    function switchView(viewName) {
+      document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+      document.getElementById("view-" + viewName).classList.add("active");
+
+      document.querySelectorAll(".tab-btn, .drawer-item").forEach(b => b.classList.remove("active"));
+      const tab = document.getElementById("tab-" + viewName);
+      const nav = document.getElementById("nav-" + viewName);
+      if (tab) tab.classList.add("active");
+      if (nav) nav.classList.add("active");
+    }
+
+    // --- Светлая / тёмная тема ---
+    function updateThemeBtn() {
+      const isDark = document.body.classList.contains("dark");
+      document.getElementById("theme-btn").textContent = isDark ? "Белая тема" : "Тёмная тема";
+    }
+    if (localStorage.getItem("theme") === "dark") {
+      document.body.classList.add("dark");
+    }
+    updateThemeBtn();
+
+    function toggleTheme() {
+      document.body.classList.toggle("dark");
+      localStorage.setItem("theme", document.body.classList.contains("dark") ? "dark" : "light");
+      updateThemeBtn();
+    }
+
+    // --- Шрифт и озвучка ---
+    function changeFont(delta) {
+      fontSize = Math.min(24, Math.max(12, fontSize + delta));
+      document.documentElement.style.fontSize = fontSize + "px";
+    }
+    function speakCurrent() {
+      window.speechSynthesis.cancel();
+      const activeView = document.querySelector(".view.active");
+      const msg = new SpeechSynthesisUtterance(activeView.innerText);
+      msg.lang = "ru-RU";
+      window.speechSynthesis.speak(msg);
+    }
+
+    // --- Логика аттестации ---
+    function toggleSubjectPicker() {
+      document.getElementById("subject-picker").classList.toggle("open");
+    }
+
+    function renderSubjectPicker() {
+      const picker = document.getElementById("subject-picker");
+      picker.innerHTML = "";
+      Object.keys(subjects).forEach(key => {
+        const s = subjects[key];
+        const btn = document.createElement("button");
+        btn.className = "btn" + (key === currentSubjectKey ? " btn-primary" : "");
+        btn.textContent = `${s.grade} — ${s.name}`;
+        btn.onclick = () => {
+          currentSubjectKey = key;
+          currentQIndex = 0;
+          picker.classList.remove("open");
+          renderAttestation();
+        };
+        picker.appendChild(btn);
+      });
+    }
+
+    function resetCurrentSubject() {
+      const subj = subjects[currentSubjectKey];
+      subj.questions.forEach((_, idx) => {
+        delete userAnswers[`${currentSubjectKey}-${idx}`];
+      });
+      currentQIndex = 0;
+      renderAttestation();
+    }
+
+    function renderAttestation() {
+      const subj = subjects[currentSubjectKey];
+      const qData = subj.questions[currentQIndex];
+      const ansKey = `${currentSubjectKey}-${currentQIndex}`;
+      const savedAns = userAnswers[ansKey]; // undefined, -1 или индекс
+
+      // Хлебные крошки и шапка
+      document.getElementById("breadcrumbs").innerHTML =
+        `<a onclick="toggleSubjectPicker()">${subj.grade}</a> &raquo; ` +
+        `<a onclick="toggleSubjectPicker()">${subj.name}</a> &raquo; ` +
+        `<span>${subj.task}</span>`;
+      document.getElementById("task-title").textContent = subj.task;
+      document.getElementById("topic-count").textContent = `В этой теме ${subj.questions.length} вопроса`;
+
+      renderSubjectPicker();
+
+      // Левый список вопросов
+      const listEl = document.getElementById("question-list");
+      listEl.innerHTML = "";
+      subj.questions.forEach((item, idx) => {
+        const key = `${currentSubjectKey}-${idx}`;
+        const ans = userAnswers[key];
+        let prefix = "";
+        if (ans !== undefined) {
+          prefix = ans === item.correct ? "✔ " : "✖ ";
+        }
+        const btn = document.createElement("button");
+        btn.className = "q-nav-item" + (idx === currentQIndex ? " active" : "");
+        btn.textContent = prefix + item.q;
+        btn.onclick = () => {
+          currentQIndex = idx;
+          renderAttestation();
+        };
+        listEl.appendChild(btn);
+      });
+
+      // Правая карточка
+      document.getElementById("question-title").textContent = qData.q;
+      const optsEl = document.getElementById("options-list");
+      optsEl.innerHTML = "";
+
+      const answered = savedAns !== undefined;
+
+      qData.options.forEach((optText, idx) => {
+        const btn = document.createElement("button");
+        btn.className = "option-row";
+        btn.disabled = answered;
+
+        let iconHtml = `<span class="opt-icon">•</span>`;
+        if (answered) {
+          if (idx === qData.correct) {
+            btn.classList.add("is-correct");
+            iconHtml = `<span class="opt-icon ok">✔</span>`;
+          } else {
+            iconHtml = `<span class="opt-icon err">✖</span>`;
+            if (idx === savedAns) {
+              btn.classList.add("is-wrong-picked");
+            }
+          }
+        }
+
+        btn.innerHTML = `${iconHtml}<span>${optText}</span>`;
+        btn.onclick = () => {
+          userAnswers[ansKey] = idx;
+          renderAttestation();
+        };
+        optsEl.appendChild(btn);
+      });
+
+      // Пояснение и кнопки снизу
+      const explainEl = document.getElementById("explain-box");
+      const skipBtn = document.getElementById("skip-btn");
+      const nextBtn = document.getElementById("next-btn");
+
+      if (answered) {
+        let statusText = savedAns === qData.correct
+          ? "Верно!"
+          : (savedAns === -1 ? "Пропустили — давай разберём:" : "Чуть мимо, но ничего страшного:");
+        explainEl.innerHTML = `<strong>${statusText}</strong> ${qData.explain}`;
+        explainEl.style.display = "block";
+        skipBtn.style.display = "none";
+        nextBtn.style.display = currentQIndex < subj.questions.length - 1 ? "inline-flex" : "none";
+      } else {
+        explainEl.style.display = "none";
+        skipBtn.style.display = "inline-flex";
+        nextBtn.style.display = "none";
+      }
+    }
+
+    function skipQuestion() {
+      userAnswers[`${currentSubjectKey}-${currentQIndex}`] = -1;
+      renderAttestation();
+    }
+
+    function nextQuestion() {
+      const subj = subjects[currentSubjectKey];
+      if (currentQIndex < subj.questions.length - 1) {
+        currentQIndex++;
+        renderAttestation();
+      }
+    }
+
+    renderAttestation();
+  </script>
+</body>
+</html>
